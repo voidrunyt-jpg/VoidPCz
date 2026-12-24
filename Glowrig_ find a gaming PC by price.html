@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Glowrig: find a PC by price</title>
+<meta name="claude:search" content="A PC finder. Set a price range with any dollar amounts to see real prebuilt desktops, then tap one to open its store listing. Lighting colors shift with your budget.">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Unbounded:wght@500;700&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef0fb;--card:#fff;--ink:#17163a;--mute:#5d5c80;--line:#d9dcf0;--h:200;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d0b24;--card:#17153a;--ink:#f2f1ff;--mute:#a9a7d0;--line:#2e2b60;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0d0b24;--card:#17153a;--ink:#f2f1ff;--mute:#a9a7d0;--line:#2e2b60;color-scheme:dark}
+@property --h{syntax:'<number>';inherits:true;initial-value:200}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;transition:--h .6s;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:-30vmax;z-index:-1;background:radial-gradient(circle at 30% 30%,hsl(var(--h) 90% 60%/.3),transparent 35%),radial-gradient(circle at 70% 55%,hsl(calc(var(--h) + 70) 90% 62%/.22),transparent 35%);animation:drift 16s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(8vmax,5vmax) rotate(12deg)}}
+main{max-width:1040px;margin:auto;padding:40px 20px}
+h1{font:700 clamp(2rem,8vw,3.8rem)/1.1 Unbounded,sans-serif;margin:0 0 8px}
+p{color:var(--mute);margin:0}
+.panel{margin:28px 0;padding:22px;border:1px solid var(--line);border-radius:24px;background:var(--card);box-shadow:0 20px 60px hsl(var(--h) 80% 45%/.25)}
+output{display:block;font:500 clamp(1.3rem,6vw,2rem) Unbounded,sans-serif;margin-bottom:8px}
+label{display:block;color:var(--mute);font-size:.9rem}
+.two{display:flex;gap:12px}.two label{flex:1;min-width:0}
+select,input[type=search],input[type=number]{width:100%;font:500 1.2rem Unbounded,sans-serif;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.two+.two{margin-top:12px}select{font-size:1rem!important}
+.bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin:6px 0 12px}
+.bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,hsl(var(--c) 85% 55%),hsl(calc(var(--c) + 60) 90% 62%));animation:fill .9s cubic-bezier(.2,.8,.2,1)}
+@keyframes fill{from{width:0}}
+.top{position:relative;overflow:hidden}
+.top::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,#fff7 50%,transparent 70%);transform:translateX(-100%);animation:sweep 2.8s ease-in-out infinite}
+@keyframes sweep{45%,100%{transform:translateX(100%)}}
+h1{animation:in .8s backwards}.panel{animation:in .8s .15s backwards,glow 4s ease-in-out infinite alternate}
+@keyframes glow{to{box-shadow:0 20px 80px hsl(var(--h) 90% 55%/.55)}}
+.card:active,button:active{scale:.96}
+[hidden]{display:none}
+.games{list-style:none;padding:0;margin:8px 0;font-size:.9rem}.games li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}.games b{text-align:right}
+.add{display:none!important}.editing .add{display:inline-block!important}
+#gate{position:fixed;inset:0;z-index:20;overflow:auto;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 20% 15%,#3457ff99,transparent 45%),radial-gradient(circle at 85% 80%,#c43bd999,transparent 45%),#0d0b24;color:#fff;transition:opacity .6s,visibility .6s}
+#gate.done{opacity:0;visibility:hidden}
+#gate section{max-width:440px;width:100%;text-align:center;animation:pop .8s backwards}
+#gate p{color:#d5d3f5}#gate li{list-style:none;margin:10px;padding:12px;border:1px solid #ffffff33;border-radius:16px;background:#ffffff12;animation:in .6s backwards}
+#gate li:nth-child(2){animation-delay:.15s}#gate li:nth-child(3){animation-delay:.3s}#gate ul{padding:0}
+#gate input{width:100%;margin:16px 0 4px;height:52px;border-radius:14px;border:1px solid #ffffff55;background:#ffffff18;color:#fff;font:600 1rem Figtree,sans-serif;padding:0 16px}
+#gate button{color:#0d0b24;background:#fff;font-size:1.05rem;padding:14px 30px;margin-top:14px}
+.card img{display:block;width:100%;height:220px;object-fit:contain;background:#fff}
+.add{display:inline-block;margin-top:12px;padding:8px 14px;border:1px solid var(--line);border-radius:99px;cursor:pointer;color:var(--ink);font-weight:600}
+.add input{position:absolute;opacity:0;width:1px;height:1px}.add:focus-within{outline:2px solid}
+a.go{display:block;color:var(--ink)}
+button{font:600 .9rem Figtree,sans-serif;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:99px;padding:8px 14px;margin:8px 4px 0 0;cursor:pointer;transition:.25s}
+button:hover{border-color:hsl(var(--h) 80% 55%);transform:translateY(-2px)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px;margin-top:18px}
+.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;animation:pop .7s cubic-bezier(.2,.9,.3,1.25) backwards;transition:transform .2s,box-shadow .3s}
+.card:hover,.card:focus-within{transform:perspective(700px) rotateX(var(--rx,0)) rotateY(var(--ry,0)) translateY(-6px);box-shadow:0 18px 50px hsl(var(--c) 85% 55%/.45)}
+@keyframes pop{from{opacity:0;transform:translateY(70px) rotate(-3deg) scale(.8)}}
+@keyframes in{from{opacity:0;transform:translateY(28px) scale(.94)}}
+.top{padding:30px 20px;color:#fff;background:radial-gradient(circle at var(--x,80%) var(--y,0%),hsl(var(--c) 95% 68%),hsl(calc(var(--c) + 50) 65% 24%) 75%);font:700 1.7rem Unbounded,sans-serif}
+.body{padding:18px 20px}
+h2{font-size:1.1rem;margin:0 0 4px}
+.price{font:500 1.4rem Unbounded,sans-serif;margin:14px 0 4px}
+.go{font-weight:600}
+footer{margin-top:32px;font-size:.85rem;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+
+/* winter theme */
+h1.script{font-family:'Dancing Script',cursive;font-size:clamp(2.6rem,11vw,4.6rem);line-height:1.15;animation:none}
+.script .w{display:inline-block;white-space:nowrap}.script .l{display:inline-block;padding:0 .08em;margin:0 -.08em;animation:ink .35s ease-out backwards}
+@keyframes ink{from{clip-path:inset(-20% 100% -20% 0);opacity:0;transform:translateY(3px)}to{clip-path:inset(-20% -10% -20% 0)}}
+.games li{animation:in .5s backwards}.games li:nth-child(2){animation-delay:.08s}.games li:nth-child(3){animation-delay:.16s}.games li:nth-child(4){animation-delay:.24s}.games li:nth-child(5){animation-delay:.32s}.games li:nth-child(6){animation-delay:.4s}
+a.go{transition:transform .25s,filter .25s}a.go:hover{transform:translateY(-3px);filter:brightness(1.15)}
+#out{animation:in .6s .4s backwards}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.tags span{font:600 .8rem Figtree,sans-serif;padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg)}.tags span:first-child{border-color:#d9a441}
+:root{--bg:#f4f7f3;--card:#fff;--ink:#14291f;--mute:#55685e;--line:#dbe4dc}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b1d16;--card:#122b21;--ink:#f6f1e4;--mute:#a9bfb3;--line:#27463a}}
+:root[data-theme=dark]{--bg:#0b1d16;--card:#122b21;--ink:#f6f1e4;--mute:#a9bfb3;--line:#27463a}
+body::before{inset:-200px 0 0;background-image:radial-gradient(circle,#b9cfc4aa 1.5px,transparent 2.5px),radial-gradient(circle,#b9cfc477 1px,transparent 2px);background-size:140px 200px,90px 100px;animation:snow 14s linear infinite}
+@keyframes snow{to{transform:translateY(200px)}}
+.panel{border-top:4px solid #a3243b;box-shadow:0 18px 40px #0b1d1626;animation:in .8s .15s backwards}
+input,select{accent-color:#a3243b}
+button:hover{border-color:#d9a441}
+#raise{background:#a3243b;color:#fff}
+.card{border-radius:18px}
+.card:hover,.card:focus-within{box-shadow:0 18px 40px #d9a44140}
+.top{padding:22px 20px;font-size:1.35rem;background:radial-gradient(circle at var(--x,80%) var(--y,0%),hsl(var(--c) 55% 46%),hsl(var(--c) 60% 17%) 80%);border-bottom:3px solid #d9a441}
+.games{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.games li{display:block;border:0;border-radius:10px;padding:7px 9px;background:var(--bg)}
+.games span{display:block;color:var(--mute);font-size:.8rem}.games b{display:block;text-align:left;font-size:.85rem}
+a.go{text-align:center;background:#a3243b;color:#fff;padding:12px;border-radius:12px;margin-top:10px}
+.card.best{grid-column:1/-1;border:2px solid #d9a441}
+.card.best .top{padding:34px 20px;font-size:2rem}
+.card.best .top::before{content:"#1 recommended for your price and game";display:block;font:600 1rem Figtree,sans-serif;color:#ffe3a3}
+#bar{height:auto}
+#gate{background:radial-gradient(circle at 20% 10%,#a3243b88,transparent 45%),radial-gradient(circle at 85% 90%,#d9a44155,transparent 40%),#0b1d16}
+
+body{padding-bottom:110px}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.save{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:12px 0 0;padding:11px}
+.save[aria-pressed=true]{border-color:#d9a441;background:#d9a44126}.save[aria-pressed=true] svg{fill:#d9a441;animation:wave .6s}
+@keyframes wave{40%{transform:rotate(-18deg) scale(1.3)}}
+.saved .panel,.saved main>h1,.saved main>h1+p{display:none}
+#tabs{position:fixed;z-index:10;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(340px,92vw);display:grid;grid-template-columns:repeat(3,1fr);padding:6px;border-radius:40px;touch-action:none;user-select:none;background:color-mix(in srgb,var(--card) 45%,transparent);backdrop-filter:blur(18px) saturate(190%);-webkit-backdrop-filter:blur(18px) saturate(190%);border:1px solid #ffffff55;box-shadow:inset 0 1px 1px #fff9,inset 0 -8px 16px #ffffff14,0 14px 40px #0005}
+#tabs button{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:2px;margin:0;padding:8px 0;border:0;background:none;font-size:.75rem;transform:none}
+#lens{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px)/3);border-radius:34px;pointer-events:none;background:linear-gradient(160deg,#ffffff66,#ffffff0d 45%,#d9a44133);border:1px solid #ffffff99;box-shadow:inset 0 2px 6px #fff8,inset 0 -3px 8px #d9a44155,0 4px 14px #0003;transition:transform .5s cubic-bezier(.3,1.5,.5,1),scale .25s}
+#tabs.drag #lens{transition:scale .25s;scale:1.12 1.22;backdrop-filter:brightness(1.18) saturate(2);-webkit-backdrop-filter:brightness(1.18) saturate(2)}
+.others{grid-column:1/-1;margin:14px 0 0;font:700 1.2rem Unbounded,sans-serif}
+[hidden]{display:none!important}
+/* liquid glass, second pass */
+#tabs{isolation:isolate;background:linear-gradient(180deg,color-mix(in srgb,var(--card) 34%,transparent),color-mix(in srgb,var(--card) 58%,transparent));backdrop-filter:blur(26px) saturate(240%) brightness(1.08);-webkit-backdrop-filter:blur(26px) saturate(240%) brightness(1.08);border:0;box-shadow:inset 0 1.5px 0 #ffffffb0,inset 0 -1px 0 #ffffff40,inset 0 0 22px #ffffff26,0 2px 6px #0003,0 22px 50px #0006}
+#tabs::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;background:conic-gradient(from 210deg,#fff,#fff1 20%,#8fd8ffaa 35%,#fff1 50%,#fff 62%,#ffb3c7aa 78%,#fff1 90%,#fff);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+#tabs::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(90px 60px at var(--px,50%) 0%,#ffffff80,transparent 70%);opacity:.5;transition:opacity .3s}
+#tabs.drag::after{opacity:1}
+#lens{background:radial-gradient(120% 80% at 30% 0%,#ffffffb3,#ffffff1f 45%,transparent 60%),linear-gradient(180deg,#ffffff14,#ffffff40);border:0;box-shadow:inset 0 1.5px 1px #fff,inset 0 -2px 2px #ffffffaa,inset 5px 0 10px -4px #8fd8ff,inset -5px 0 10px -4px #ffb3c7,inset 0 0 14px #ffffff55,0 6px 16px #0004}
+#tabs.drag #lens{scale:1.2 1.38;background:radial-gradient(90% 60% at 35% 0%,#ffffff99,transparent 55%);backdrop-filter:brightness(1.25) saturate(2.4) contrast(1.08);-webkit-backdrop-filter:brightness(1.25) saturate(2.4) contrast(1.08)}
+#tabs button svg,#tabs button{transition:scale .3s cubic-bezier(.3,1.7,.5,1),translate .3s}
+#tabs button.under{scale:1.18;translate:0 -2px}
+</style></head><body><div id="gate">
+<section id="hello"><h1>Welcome to Glowrig</h1><p>Happy holidays. Finding a PC shouldn’t take all night. Tell us your budget and your game.</p>
+<ul><li>Set any price range</li><li>Pick a game and how smooth you want it</li><li>Jump to the store for your favorite</li></ul><button id="start">Get started</button></section>
+<section id="login" hidden><h1>Sign in</h1><p>What should we call you? Your name stays in this browser.</p>
+<form id="form"><input id="who" aria-label="Your name" placeholder="Your name" required maxlength="30" autocomplete="nickname"><button>Sign in</button></form></section>
+</div>
+<nav id="tabs" aria-label="Sections" inert><span id="lens"></span>
+<button aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home</button>
+<button><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4m0 1c5-3 9 3 14 0v10c-5 3-9-3-14 0"/></svg>Saved</button>
+<button><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-9 15-9 16 0"/></svg>Account</button></nav>
+<main inert>
+<h1>Find your holiday PC</h1>
+<p>Type any price range. Open a PC at the store to see it, or add its photo to the card.</p>
+<div class="panel"><label>Search a brand<input id="q" type="search" placeholder="STGAubron, Dell, Corsair" autocomplete="off"></label><div id="brands"></div><label id="sortbox" hidden>Sort by<select id="sort"><option value="price">Lowest price</option><option value="fps">Best performance in your game</option></select></label>
+<output id="out" aria-live="polite"></output>
+<div class="two"><label>Lowest price ($)<input id="lo" type="number" inputmode="numeric" min="0" value="200"></label><label>Highest price ($)<input id="hi" type="number" inputmode="numeric" min="0" value="800"></label></div>
+<div class="two"><label>Game<select id="game"><option value="0">Fortnite</option><option value="1">Valorant</option><option value="2">Cyberpunk 2077</option></select></label><label>Smoothness<select id="fps"><option value="0">Any</option><option value="30">30+ FPS, playable</option><option value="60">60+ FPS, smooth</option><option value="144">144+ FPS, fast</option><option value="240">240+ FPS, competitive</option></select></label></div>
+<div><button data-r="200,400">Basic</button><button data-r="400,900">Everyday</button><button data-r="900,2000">Gaming</button><button data-r="2000,10000">High end</button></div>
+</div>
+<p id="count" aria-live="polite"></p><button id="raise" hidden></button><button id="more" hidden>↻ Show different PCs</button><div id="grid"></div>
+<button id="edit">Add my own photos</button><button id="bye">Sign out</button>
+<footer>Prices come from search results seen on December 23, 2026. Some may be older sale prices or sold out, so check the store. Every link goes to a product page, which may have changed since. Photos you add stay in your own browser. FPS figures are rough estimates at 1080p (competitive settings for Fortnite), without frame generation, not tests of these exact PCs. “Refurbished” means a used unit restored by Corsair.</footer>
+</main>
+<script>
+const B='https://www.bestbuy.com/product/',C='https://www.corsair.com/us/en/p/',R='https://retail.corsair.com/products/';
+const D=B+'dell-optiplex-';
+const PCS=[
+[564.99,'STGAubron Gaming PC','RX 5700','Core i5, 16GB, 512GB','Best Buy',B+'stgaubron-gaming-desktop-pc-intel-core-i5-up-to-3-6g-radeon-rx-5700-8g-16gb-ram-512gb-ssd-wifi-bt-5-0-win11-home-black/JXZSQV7H86/sku/12330065'],
+[664.99,'STGAubron Gaming PC','GTX 1660 Super','Core i7 8th gen, 16GB, 512GB','Best Buy',B+'stgaubron-gaming-desktop-pc-intel-core-i7-8th-gen-up-to-4-1ghz-geforce-gtx-1660-super-6g-16g-ddr4-512g-ssd-win11h-black/JXZSQFTS9K'],
+[690.43,'STGAubron Gaming PC','GTX 1660 Ti','Core i7, 32GB, 1TB','Best Buy',B+'stgaubron-gaming-pc-desktop-computer-intel-core-i7-up-to-3-9ghz-geforce-gtx-1660-ti-6g-32gb-ram-1tb-ssd-win11h-black/JXZSQV9GTV'],
+[714.99,'STGAubron Gaming PC','RX 590','Core i5, 16GB, 1TB, white','Best Buy',B+'stgaubron-gaming-pc-desktop-computer-intel-core-i5-up-to-3-6ghz-radeon-rx-590-8g-16g-ram-1tb-ssd-wifi-6-win11-home-white/JXZSQF4FJS'],
+[744.99,'STGAubron Gaming PC','RTX 3050','Core i7 8th gen, 16GB, 1TB','Best Buy',B+'stgaubron-gaming-desktop-pc-intel-core-i7-8th-gen-up-to-4-1ghz-geforce-rtx-3050-6g-16gb-ddr4-ram-1tb-ssd-win11h-black/JXZSQVYJCL'],
+[834.99,'STGAubron Gaming PC','RTX 3060','Core i7, 32GB, 1TB','Best Buy',B+'stgaubron-gaming-desktop-pc-geforce-rtx-3060-12g-intel-core-i7-up-to-3-9g-32g-ram-1t-ssd-wifi-bt5-0-win11-home-black/JXZSQV2RL8'],
+[844.99,'STGAubron Gaming PC','RTX 2060 Super','Core i7, 32GB, 1TB','Best Buy',B+'stgaubron-gaming-pc-desktop-computer-intel-core-i7-up-to-4-0ghz-geforce-rtx-2060s-8g-32gb-ddr4-ram-1tb-ssd-win11h-black/JXZSQVLTXC'],
+[199.99,'Dell OptiPlex Tower, refurbished','Office PC','Core i5 7th gen, 16GB, 128GB + 500GB','Best Buy',D+'tower-desktop-pc--intel-core-i5-7th-3-40ghz--16gb-ddr4-ram--128gb-500gb-hdd--kb-mouse--wi-fi--win11/J3GWXWS3XQ/sku/12156299'],
+[379.99,'Dell OptiPlex SFF with 24″ monitor, refurbished','Office PC','Core i5 6th gen, 16GB, 256GB + 500GB','Best Buy',D+'sff-desktop-pc--intel-i5-6th--16gb-ddr4-ram--256gb-ssd-500gb-hdd--24-led--kb-mouse--wi-fi--win11-black/J3Z2TXLY8T/sku/12720323'],
+[334.99,'Dell OptiPlex Tiny with 22″ monitor, refurbished','Office PC','Core i5 9th gen, 16GB, 256GB','Best Buy',D+'tiny-desktop-pc--intel-core-i5-9th-gen-2-2ghz--16gb-ram--256gb--22-led--wi-fi--win11-black/J3GWXWSCVX'],
+[369.99,'Dell OptiPlex SFF with two monitors, refurbished','Office PC','Core i5 6th gen, 16GB, 256GB','Best Buy',D+'desktop-pc-sff-intel-core-i5-6th-3-20ghz-16gb-ram-256gb-ssd-dual-24-led-kb-mouse-wi-fi-win11-black/J3Z2TXLY2G/sku/12710980'],
+[404.99,'Dell OptiPlex 7090, refurbished','Office PC','Core i5, 16GB, 512GB','Best Buy','https://www.bestbuy.com/site/dell-refurbished-optiplex-7090-desktop-intel-core-i5-16gb-memory-512gb-ssd-black/6583933.p'],
+[999.99,'CyberPowerPC Gaming Desktop','RTX 5060','Core 5 120, 16GB, 1TB','Best Buy',B+'cyberpowerpc-gaming-desktop-intel-core-5-120-nvidia-geforce-rtx-5060-8gb-16gb-ddr5-1tb-pcie-4-0-ssd/J3L7GQWRP8'],
+[1179.99,'CyberPowerPC Gamer Master','RTX 3050','Ryzen 5 8400F, 16GB, 1TB','Best Buy',B+'cyberpowerpc-gaming-desktop-amd-ryzen-5-8400f-2024-nvidia-geforce-rtx-3050-6gb-16gb-ddr5-memory-1tb-ssd-storage-black/J3L7GQWRT5/sku/6668819'],
+[1399.99,'iBUYPOWER Element, white','RTX 5060','Ryzen 7 8700F, 16GB, 1TB','Best Buy',B+'ibuypower-element-gaming-desktop-pc-amd-ryzen-7-8700f-nvidia-geforce-rtx-5060-8gb-16gb-ddr5-rgb-1tb-nvme-ssd-white/J3R75JYSCZ'],
+[1399.99,'CyberPowerPC Gaming Desktop','RTX 5060 Ti','Core Ultra 7 265F, 16GB, 1TB','Best Buy',B+'cyberpowerpc-gaming-desktop-intel-core-ultra-7-265f-2025-nvidia-geforce-rtx-5060-ti-8gb-16gb-ddr5-memory-1tb-storage-gray/J3L7GQWRTL'],
+[1149.99,'CyberPowerPC Gaming Desktop','RTX 5060','Ryzen 7 8700F, 16GB, 1TB','Best Buy',B+'cyberpowerpc-gaming-desktop-amd-ryzen-7-8700f-2024-nvidia-geforce-rtx-5060-8gb-16gb-ddr5-memory-1tb-storage-black/J3L7GQWRK2'],
+[1209.99,'CyberPowerPC Gamer Xtreme, white','RTX 5060','Core i5-14400F, 16GB, 2TB','Best Buy',B+'cyberpowerpc-gaming-desktop-intel-core-i5-14400f-nvidia-geforce-rtx-5060-8gb-16gb-ddr5-2tb-pcie-4-0-ssd-white/J3L7GQW9CK'],
+[1299.99,'iBUYPOWER Slate','RTX 5060','Core i7-14700F, 32GB, 1TB','Best Buy',B+'ibuypower-slate-black-gaming-desktop-pc-intel-core-i7-14700f-nvidia-geforce-rtx-5060-8gb-32gb-ddr5-rgb1tb-nvme/J3R75JY8X9'],
+[1499.99,'iBUYPOWER Element','RTX 5060 Ti','Core Ultra 5 225F, 16GB, 1TB','Best Buy',B+'ibuypower-element-gaming-desktop-pc-intel-core-ultra-5-225f-nvidia-geforce-rtx-5060ti-8gb-16gb-ddr5-rgb-ram1tb-ssd_ebi5n56t03-black/J3R75JY9J4'],
+[1499.99,'Corsair Vengeance i7500','RTX 5060','Core i5-14600K, 32GB, 1TB','Corsair',C+'gaming-computers/cs-9050155-na/vengeance-i7500-gaming-pc-intel-core-i5-14600k-geforce-rtx-5060-32gb-ddr5-1tb-m-2-ssd-win11-home-cs-9050155-na'],
+[1999.99,'Corsair Vengeance a7500, white','RTX 5060','Ryzen 5 9600X, 16GB, 1TB','Corsair',C+'gaming-computers/cs-9050161-na/vengeance-a7500-gaming-pc-white-amd-ryzen-5-9600x-geforce-rtx-5060-16gb-ddr5-1tb-m2-ssd-win11-home-white-cs-9050161-na'],
+[1999.99,'Corsair Vengeance a7500, refurbished','RX 9070 XT','Ryzen 7 9800X3D, 16GB, 1TB','Corsair',C+'certified-refurbished/cs-9050139-na-rf2/vengeance-a7500-gaming-pc-9800x3d-9070xt-16gb-d5-1tb-m-2-certified-refurbished-cs-9050139-na-rf2'],
+[3399.99,'Corsair Vengeance a7500','RX 9070 XT','Ryzen 7 9800X3D, 32GB, 1TB','Corsair',C+'gaming-computers/cs-9050139-na/vengeance-a7500-gaming-pc-amd-ryzen-7-9800x3d-amd-radeon-rx-9070-xt-32gb-ddr5-1tb-m2-ssd-win11-home-cs-9050139-na'],
+[3799.99,'Corsair Vengeance a7500 Air','RTX 5080','Ryzen 7 9850X3D, 32GB, 2TB','Corsair',C+'gaming-computers/cs-9050163-na/vengeance-a7500-air-gaming-pc-amd-ryzen-7-9850x3d-geforce-rtx-5080-32gb-ddr5-2tb-m2-ssd-win11-home-cs-9050163-na'],
+[6729.99,'Corsair Vengeance a7500','RTX 5090','Ryzen 9 9900X3D, 64GB, 4TB','CDW','https://www.cdw.com/product/corsair-vengeance-a7500-gaming-pc/8443431']];
+const $=i=>document.getElementById(i),lo=$('lo'),hi=$('hi'),m=n=>'$'+n.toLocaleString('en-US');
+const key=p=>'photo:'+p[1]+p[3];
+const get=p=>{try{return localStorage.getItem(key(p))}catch{return null}};
+const temp={};
+const games=p=>{const[f,v,c]=fpsOf(p);return '<ul class="games">'+[['Roblox',Math.min(240,f*2.2)],['Fortnite',f],['Valorant',v],['Minecraft',v],['GTA V',f*.7],['Cyberpunk 2077',c]].map(([n,x])=>{x=Math.round(x/5)*5;return `<li><span>${n}</span><b>${x<15?'Not recommended':'~'+x+' FPS, '+(x>=144?'excellent':x>=60?'smooth':x>=30?'playable':'choppy')}</b></li>`}).join('')+'</ul>'};
+let list=[],page=0,view='home';
+let marks=new Set;try{marks=new Set(JSON.parse(localStorage.getItem('saved')||'[]'))}catch{}
+const FLAG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4m0 1c5-3 9 3 14 0v10c-5 3-9-3-14 0"/></svg>';
+const FPS={'RX 5700':[200,320,70],'GTX 1660 Super':[170,280,55],'GTX 1660 Ti':[170,280,55],'RX 590':[120,220,40],'RTX 3060':[180,290,70],'RTX 2060 Super':[190,300,70],'GTX 1050 Ti':[90,200,30],'RX 560':[70,170,22],'RX 6500 XT':[100,220,40],'RTX 3050':[120,240,50],'RTX 5060':[200,300,80],'RTX 5060 Ti':[220,320,90],'RTX 5070':[250,380,120],'RX 9070 XT':[260,400,125],'RTX 5080':[280,450,145],'RTX 5090':[300,450,155]};
+const fpsOf=p=>FPS[p[2]]||(/8500G/.test(p[3])?[60,120,20]:/Ultra|Core i7, /.test(p[3])?[45,100,12]:[25,50,0]);
+function show(){
+ const S=view==='saved';
+ const norm=t=>t.toLowerCase().replace(/auberon/g,'aubron').replace(/[^a-z0-9]/g,''),q=view==='home'?norm($('q').value):'',any=S||!!q;
+ let a=S?0:+lo.value||0,b=S?Infinity:+hi.value||Infinity;
+ if(a>b)[a,b]=[b,a];if(a>b)[a,b]=[b,a];
+ $('out').textContent=b===Infinity?m(a)+' and up':m(a)+' to '+m(b);
+ document.body.style.setProperty('--h',190+Math.min((a+(b===Infinity?a:b))/12000,1)*140);
+ const g=+$('game').value,need=S?0:+$('fps').value,pool=PCS.filter(p=>(!S||marks.has(key(p)))&&(!q||norm(p[1]+p[2]+p[3]).includes(q))&&fpsOf(p)[g]>=need);
+ const dist=p=>p[0]<a?a-p[0]:0;
+ const under=pool.filter(p=>p[0]<=b),inside=under.filter(p=>!dist(p)).length;
+ list=under.sort((x,y)=>dist(x)-dist(y)).slice(0,Math.max(inside,3)).sort((x,y)=>!!dist(x)-!!dist(y)||x[0]-y[0]);
+ const short=!list.length;
+ if(short&&!any)list=PCS.filter(p=>p[0]<=b).sort((x,y)=>fpsOf(y)[g]-fpsOf(x)[g]||x[0]-y[0]).slice(0,3);
+ const min=Math.min(...pool.map(p=>p[0]));
+ $('count').textContent=!short?(inside===list.length?inside+(inside===1?' PC fits':' PCs fit'):inside+' in your range, plus cheaper options'):list.length?'Nothing at this price reaches '+need+' FPS. These are the fastest you can get for it.':'No listed PC costs this little. The cheapest listed is $199.99.';
+ $('raise').hidden=!short||!pool.length;
+ $('raise').textContent='Raise my max to '+m(Math.ceil(min));
+ $('raise').onclick=()=>{hi.value=Math.ceil(min);show()};
+ const best=short||any?null:[...list].sort((x,y)=>(x[0]<a)-(y[0]<a)||fpsOf(y)[g]-fpsOf(x)[g]||x[0]-y[0])[0];
+ if(best)list=[best,...list.filter(p=>p!==best)];
+ if(S){$('count').textContent=list.length?list.length+' saved':'Nothing saved yet. Tap Save on any PC and it will wait for you here.';$('raise').hidden=true}
+ if(q){list=pool.filter(p=>p[0]>=a&&p[0]<=b).sort((x,y)=>$('sort').value==='fps'?fpsOf(y)[g]-fpsOf(x)[g]||x[0]-y[0]:x[0]-y[0]);$('count').textContent=list.length?list.length+(list.length>1?' PCs':' PC')+' found in your price range':pool.length?'None in your price range. The closest from that search costs '+m([...pool].sort((x,y)=>Math.max(a-x[0],x[0]-b)-Math.max(a-y[0],y[0]-b))[0][0])+'.':'No PCs listed for that brand at this FPS.';$('raise').hidden=true}
+ const rest=list.filter(p=>p!==best),size=best?3:4,all=rest.length;$('more').hidden=any||view!=='home'||all<=size;
+ if(!any&&all>size){const start=page*size%all;list=[...(best?[best]:[]),...[...rest,...rest].slice(start,start+size)];$('count').textContent+='. Showing '+list.length+' of '+(all+(best?1:0))+'.'}
+ $('grid').innerHTML=list.map((p,i)=>{const img=temp[key(p)]||get(p);return `<div class="card${p===best?' best':''}" style="--c:${[350,155,215][i%3]};animation-delay:${Math.min(i,8)*110}ms">${img?`<img src="${img}" alt="${p[1]}">`:`<div class="top">${p[2]}</div>`}<div class="body"><div class="tags"><span>${p[1].split(' ')[0]}</span><span>${/TX /.test(p[2])?'NVIDIA graphics':/^RX /.test(p[2])?'AMD graphics':/Ryzen/.test(p[3])?'AMD processor':'Intel processor'}</span></div><h2>${p[1]}</h2><p>${p[2]}. ${p[3]}</p>${fpsOf(p)[g]<need?'<p><b>Below your FPS target</b></p>':''}<p>About ${fpsOf(p)[g]||"under 15"} FPS in ${$("game").options[g].text}</p><div class="bar"><i style="width:${Math.max(3,Math.min(fpsOf(p)[g]/3,100))}%"></i></div>${games(p)}<div class="price">${m(p[0])}<small style="display:block;font:400 .8rem Figtree,sans-serif;color:var(--mute)">Saved price, not live. The store’s price is the real one.</small></div>${dist(p)?'<p>Below your lowest price</p>':''}<button class="save" data-s="${i}" aria-pressed="${marks.has(key(p))}">${FLAG}${marks.has(key(p))?"Saved":"Save"}</button><a class="go" href="${p[5]}" target="_blank" rel="noopener">See it at ${p[4]}</a><label class="add">${img?'Change photo':'Add photo'}<input type="file" accept="image/*" data-i="${i}"></label></div></div>`+(p===best&&list.length>1?'<h2 class="others">Other PCs to check out</h2>':'')}).join('');
+}
+$('grid').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const p=list[e.target.dataset.i],url=URL.createObjectURL(f),im=new Image;
+im.onload=()=>{const r=Math.min(1,700/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*r;c.height=im.height*r;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',.82);temp[key(p)]=d;try{localStorage.setItem(key(p),d)}catch{}URL.revokeObjectURL(url);show()};im.src=url};
+lo.oninput=hi.oninput=$('game').onchange=$('fps').onchange=()=>{page=0;show()};
+const typed=()=>{page=0;$('sortbox').hidden=!$('q').value.trim();show()};
+$('q').oninput=typed;$('sort').onchange=show;
+$('brands').innerHTML=[...new Set(PCS.map(p=>p[1].split(' ')[0]))].sort().map(n=>`<button type="button">${n}</button>`).join('');
+$('brands').onclick=e=>{if(e.target.tagName!=='BUTTON')return;const n=e.target.textContent;$('q').value=$('q').value===n?'':n;typed()};
+$('more').onclick=()=>{page++;show()};
+document.querySelectorAll('[data-r]').forEach(x=>x.onclick=()=>{[lo.value,hi.value]=x.dataset.r.split(',');show()});
+$('grid').onpointermove=e=>{const c=e.target.closest('.card');if(!c)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height,s=c.style;s.setProperty('--x',x*100+'%');s.setProperty('--y',y*100+'%');s.setProperty('--ry',(x-.5)*7+'deg');s.setProperty('--rx',(.5-y)*7+'deg')};
+show();
+const main=document.querySelector('main'),gate=$('gate');
+function enter(n){gate.classList.add('done');main.inert=false;$('tabs').inert=false;write(document.querySelector('main h1'),'Hi '+n+', let’s find your holiday PC');$('grid').innerHTML='';show()}
+$('start').onclick=()=>{$('hello').hidden=true;$('login').hidden=false;$('who').focus()};
+$('form').onsubmit=e=>{e.preventDefault();const n=$('who').value.trim();if(!n)return;try{localStorage.setItem('who',n)}catch{}enter(n)};
+$('bye').onclick=()=>{pick(0);try{localStorage.removeItem('who')}catch{}location.hash='';gate.classList.remove('done');main.inert=true;$('tabs').inert=true;$('login').hidden=true;$('hello').hidden=false;$('who').value=''};
+$('edit').onclick=()=>$('grid').classList.toggle('editing');
+function write(el,text){el.classList.add('script');el.setAttribute('aria-label',text);el.textContent='';let i=0;text.split(' ').forEach(word=>{const w=document.createElement('span');w.className='w';w.setAttribute('aria-hidden','true');for(const c of word){const l=document.createElement('span');l.className='l';l.textContent=c;l.style.animationDelay=(.3+i++*.09)+'s';w.append(l)}el.append(w,' ')})}
+write(document.querySelector('#hello h1'),'Welcome to Glowrig');
+const tabs=$('tabs'),lens=$('lens'),btns=[...tabs.querySelectorAll('button')];
+let at=0,dragging=false,sx=0;
+function pick(i){at=i;lens.style.transform=`translateX(${i*100}%)`;btns.forEach((x,n)=>n===i?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
+ view=i===1?'saved':'home';document.body.classList.toggle('saved',view==='saved');$('bye').hidden=$('edit').hidden=i!==2;
+ document.querySelector('.panel').style.display=i===2?'none':'';page=0;$('grid').style.display=$('count').style.display=i===2?'none':'';
+ show();if(i===2){$('raise').hidden=true;$('more').hidden=true}scrollTo({top:0,behavior:'smooth'})}
+const where=e=>{const r=tabs.getBoundingClientRect();return Math.max(0,Math.min(2,(e.clientX-r.left-6)/((r.width-12)/3)-.5))};
+tabs.onpointerdown=e=>{dragging=true;sx=e.clientX;tabs.setPointerCapture(e.pointerId)};
+tabs.onpointermove=e=>{if(!dragging||Math.abs(e.clientX-sx)<5)return;tabs.classList.add('drag');tabs.style.setProperty('--px',(e.clientX-tabs.getBoundingClientRect().left)+'px');btns.forEach((x,n)=>x.classList.toggle('under',n===Math.round(where(e))));lens.style.transform=`translateX(${where(e)*100}%) skewX(${Math.max(-8,Math.min(8,-e.movementX))}deg)`};
+tabs.onpointerup=e=>{if(!dragging)return;dragging=false;tabs.classList.remove('drag');btns.forEach(x=>x.classList.remove('under'));pick(Math.round(where(e)))};
+tabs.onpointercancel=()=>{dragging=false;tabs.classList.remove('drag');btns.forEach(x=>x.classList.remove('under'));pick(at)};
+btns.forEach((x,i)=>x.onclick=e=>{if(!e.detail)pick(i)});
+$('grid').addEventListener('click',e=>{const x=e.target.closest('.save');if(!x)return;const k=key(list[x.dataset.s]);marks.has(k)?marks.delete(k):marks.add(k);try{localStorage.setItem('saved',JSON.stringify([...marks]))}catch{}
+ if(view==='saved')show();else{const on=marks.has(k);x.setAttribute('aria-pressed',on);x.innerHTML=FLAG+(on?'Saved':'Save')}});
+$('bye').hidden=$('edit').hidden=true;
+let saved;try{saved=localStorage.getItem('who')}catch{}if(saved)enter(saved);
+</script></body></html>
